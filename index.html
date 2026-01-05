@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>資源是禮物，還是詛咒？——委內瑞拉崩潰實錄</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --text-main: #ffffff; /* 純白，提高對比 */
+            --text-muted: #d0d0d0; /* 淺灰，不要太暗 */
+            --accent-red: #ff5e5e; /* 稍微提亮紅色 */
+            --accent-gold: #ffcc00; /* 稍微提亮金色 */
+            --accent-blue: #4d79ff; /* 稍微提亮藍色 */
+            --card-bg: rgba(255, 255, 255, 0.12); /* 增加一點背景亮度 */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 8px; /* 加粗進度條 */
+            background: var(--accent-gold);
+            width: 0%;
+            transition: width 0.3s ease;
+            z-index: 100;
+        }
+
+        .controls-hint {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            color: var(--text-muted);
+            font-size: 1.2rem; /* 放大提示 */
+            opacity: 0.8;
+            z-index: 100;
+            font-weight: bold;
+        }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            padding: 25px; /* 加大按鈕 */
+            cursor: pointer;
+            z-index: 50;
+            border-radius: 50%;
+            transition: background 0.2s;
+            font-size: 2rem; /* 加大箭頭 */
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.3); }
+        .prev-btn { left: 20px; }
+        .next-btn { right: 20px; }
+
+        .slide-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            transform: scale(0.98);
+            padding: 40px 100px; /* 增加兩側留白 */
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+        }
+
+        /* --- 字體全面放大區域 --- */
+        h1 { font-size: clamp(3rem, 6vw, 6rem); font-weight: 900; line-height: 1.2; text-align: center; margin-bottom: 30px; letter-spacing: 2px; }
+        h2 { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700; color: var(--accent-gold); margin-bottom: 40px; text-align: center; }
+        h3 { font-size: 2.2rem; margin-bottom: 20px; font-weight: 700; }
+        
+        /* 內文從 1.2rem 提升到 1.6rem (約 26px) */
+        p { font-size: 1.6rem; color: var(--text-muted); line-height: 1.6; max-width: 90%; text-align: center; margin-bottom: 10px; }
+        
+        .highlight { color: #fff; font-weight: 900; } /* 加粗 */
+        .red { color: var(--accent-red); }
+        .gold { color: var(--accent-gold); }
+        .blue { color: var(--accent-blue); }
+
+        /* Cover */
+        .cover-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #222 0%, #000 100%);
+            z-index: -1;
+        }
+        .tagline {
+            background: var(--accent-red);
+            color: white;
+            padding: 10px 25px; /* 加大 */
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            font-size: 1.4rem; /* 放大 */
+            border-radius: 8px;
+        }
+
+        /* Slide 2: Two Options */
+        .split-container {
+            display: flex;
+            gap: 40px;
+            width: 100%;
+            max-width: 1200px; /* 加寬容器 */
+            margin-top: 30px;
+        }
+        .option-card {
+            flex: 1;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: left;
+        }
+        .option-header { font-size: 2rem; margin-bottom: 25px; font-weight: 900; }
+        .option-list li { 
+            margin-bottom: 15px; 
+            list-style: none; 
+            font-size: 1.5rem; /* 列表字體放大 */
+            line-height: 1.5;
+        }
+        .option-list i { width: 40px; text-align: center; margin-right: 10px; }
+
+        /* Slide 3: Big Stats */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            width: 100%;
+            max-width: 1200px;
+        }
+        .stat-number {
+            font-size: clamp(5rem, 10vw, 10rem); /* 數字再加大 */
+            font-weight: 900;
+            line-height: 1;
+        }
+        .stat-label { font-size: 1.8rem; margin-top: 15px; color: var(--text-main); font-weight: bold; } /* 標籤放大並加亮 */
+        .icon-huge { font-size: 6rem; margin-bottom: 20px; opacity: 1; }
+
+        /* Slide 4: Analogy */
+        .analogy-container {
+            display: flex;
+            align-items: stretch; /* 讓卡片等高 */
+            justify-content: center;
+            gap: 40px;
+            width: 100%;
+            max-width: 1300px;
+        }
+        .analogy-card {
+            background: var(--card-bg);
+            padding: 50px 30px;
+            border-radius: 25px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 3px solid transparent;
+            transition: transform 0.3s;
+        }
+        .analogy-card p { font-size: 1.5rem; color: #eee; } /* 卡片內文字放大 */
+        .tsmc-card { border-color: var(--accent-blue); }
+        .gov-card { border-color: var(--accent-red); }
+        .arrow-divider { font-size: 4rem; color: var(--text-muted); display: flex; align-items: center; }
+
+        /* Slide 5: Flow */
+        .flow-step {
+            background: var(--card-bg);
+            padding: 25px 50px;
+            border-radius: 60px;
+            margin: 20px 0;
+            font-size: 1.8rem; /* 流程文字放大 */
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+        .flow-arrow { font-size: 2.5rem; color: var(--accent-gold); margin: 5px 0; }
+
+        /* Slide 6: Lessons */
+        .lesson-list { text-align: left; max-width: 1100px; }
+        .lesson-item { margin-bottom: 40px; display: flex; align-items: flex-start; gap: 30px; }
+        .lesson-icon { font-size: 3.5rem; color: var(--accent-gold); min-width: 80px; text-align: center; }
+        .lesson-content h4 { font-size: 2.2rem; margin-bottom: 10px; color: white; }
+        .lesson-content p { text-align: left; font-size: 1.6rem; color: #ddd; } /* 說明文字放大 */
+
+        /* Slide 7: Quote */
+        .quote-box {
+            border-left: 8px solid var(--accent-gold);
+            padding-left: 50px;
+            margin: 50px 0;
+        }
+        .quote-text {
+            font-size: clamp(2.5rem, 5vw, 4rem); /* 引言超大 */
+            font-weight: 700;
+            font-style: italic;
+            color: white;
+            line-height: 1.4;
+            text-align: left;
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 20px; }
+            .split-container, .analogy-container, .stat-grid { flex-direction: column; gap: 30px; }
+            .analogy-card { height: auto; padding: 30px; }
+            .arrow-divider { transform: rotate(90deg); margin: 10px 0; }
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 2rem; }
+            p { font-size: 1.3rem; } /* 手機版稍微縮小以免溢出，但也比原本大 */
+            .nav-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <button class="nav-btn prev-btn" onclick="changeSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+    <button class="nav-btn next-btn" onclick="changeSlide(1)"><i class="fas fa-chevron-right"></i></button>
+
+    <div class="slide-container">
+
+        <div class="slide active">
+            <div class="cover-bg"></div>
+            <div class="tagline">歷史思辨課｜單元一</div>
+            <h1>資源是禮物，還是詛咒？</h1>
+            <p style="font-size: 2rem; color: #fff; font-weight: bold;">從「坐在金礦上的乞丐」<br>看委內瑞拉的崩潰</p>
+            <div style="margin-top: 60px; font-size: 4rem; color: var(--accent-gold);">
+                <i class="fas fa-oil-well"></i> 
+                <span style="font-size: 1.5rem; vertical-align: middle; margin: 0 30px; color: #fff;">VS</span>
+                <i class="fas fa-trash-can"></i>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>⚡️ 思想實驗：如果你中了頭獎？</h2>
+            <p style="font-size: 1.8rem;">想像你家後院挖出源源不絕的黃金，你會選哪條路？</p>
+            
+            <div class="split-container">
+                <div class="option-card" style="border-top: 8px solid var(--accent-red);">
+                    <div class="option-header"><i class="fas fa-martini-glass-citrus red"></i> 選項 A：享樂主義</div>
+                    <ul class="option-list">
+                        <li><i class="fas fa-times red"></i> 辭職不工作</li>
+                        <li><i class="fas fa-money-bill-wave red"></i> 每天發錢買名聲</li>
+                        <li><i class="fas fa-car red"></i> 盡情揮霍買跑車</li>
+                    </ul>
+                </div>
+                <div class="option-card" style="border-top: 8px solid var(--accent-gold);">
+                    <div class="option-header"><i class="fas fa-seedling gold"></i> 選項 B：永續經營</div>
+                    <ul class="option-list">
+                        <li><i class="fas fa-check gold"></i> 繼續工作磨練技能</li>
+                        <li><i class="fas fa-industry gold"></i> 投資設備升級技術</li>
+                        <li><i class="fas fa-piggy-bank gold"></i> 存下「雨天基金」</li>
+                    </ul>
+                </div>
+            </div>
+            <p style="margin-top: 40px; font-weight: 900; font-size: 1.8rem; color: var(--accent-red);">Q: 五年後，如果黃金挖完了，A 的結局會是什麼？</p>
+        </div>
+
+        <div class="slide">
+            <h2>真實的歷史現場：委內瑞拉</h2>
+            
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <div class="icon-huge gold"><i class="fas fa-medal"></i></div>
+                    <div class="stat-number gold">NO.1</div>
+                    <div class="stat-label">全球最大石油儲量<br>(比沙烏地阿拉伯還多)</div>
+                </div>
+                <div class="stat-item">
+                    <div class="icon-huge red"><i class="fas fa-weight-scale"></i></div>
+                    <div class="stat-number red">-8.7<span style="font-size: 4rem">KG</span></div>
+                    <div class="stat-label">國民平均體重暴跌<br>(因飢餓導致)</div>
+                </div>
+            </div>
+            <div style="margin-top: 60px; padding: 30px; background: rgba(255, 94, 94, 0.2); border-radius: 15px; border: 2px solid var(--accent-red);">
+                <p class="highlight" style="font-size: 2rem; margin: 0;">每 4 個人，就有 1 人逃離家園 🏃💨</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>🧠 台灣視角秒懂：如果政府接管台積電？</h2>
+            
+            <div class="analogy-container">
+                <div class="analogy-card tsmc-card">
+                    <div style="font-size: 5rem; color: var(--accent-blue); margin-bottom: 25px;"><i class="fas fa-microchip"></i></div>
+                    <h3 class="blue">護國神山</h3>
+                    <p>✅ 專業工程師領導</p>
+                    <p>✅ 持續研發先進製程</p>
+                    <p>✅ 設備不斷更新</p>
+                </div>
+
+                <div class="arrow-divider"><i class="fas fa-arrow-right"></i></div>
+
+                <div class="analogy-card gov-card">
+                    <div style="font-size: 5rem; color: var(--accent-red); margin-bottom: 25px;"><i class="fas fa-hand-holding-dollar"></i></div>
+                    <h3 class="red">殺雞取卵</h3>
+                    <p class="highlight" style="font-size: 1.8rem; margin-bottom: 15px;">趕走工程師，換官員管！</p>
+                    <p style="font-size: 1.4rem; line-height: 1.5; color: #ffcccc;">
+                        賺的錢全拿去發福利，不買設備。<br>
+                        結果：連 28 奈米都做不出來。
+                    </p>
+                </div>
+            </div>
+            <p style="margin-top: 30px; font-size: 1.5rem;">這就是委內瑞拉政府對石油產業做的事。</p>
+        </div>
+
+        <div class="slide">
+            <h2>🍞 麵包店老闆的兩難</h2>
+            <p style="font-size: 1.8rem;">當物價飛漲，政府下令：「麵包不准漲價，違者坐牢！」</p>
+
+            <div style="margin-top: 40px; width: 100%; display: flex; flex-direction: column; align-items: center;">
+                <div class="flow-step">
+                    <span><i class="fas fa-file-invoice-dollar red"></i> 麵粉成本漲 10 倍</span>
+                    <span style="font-size: 1.5rem;">老闆：賠錢生意沒人做</span>
+                </div>
+                <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                <div class="flow-step">
+                    <span><i class="fas fa-store-slash muted"></i> 麵包店倒光 / 黑市交易</span>
+                    <span style="font-size: 1.5rem;">結果：有錢買不到東西</span>
+                </div>
+                <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                <div class="flow-step" style="background: rgba(255, 94, 94, 0.25); border: 2px solid var(--accent-red);">
+                    <span><i class="fas fa-money-bill-1-wave green"></i> 政府瘋狂印鈔票發錢</span>
+                    <span style="font-weight: 900; color: #fff;">惡性通膨 🔥</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>💡 歷史給我們的三個啟發</h2>
+            
+            <div class="lesson-list">
+                <div class="lesson-item">
+                    <div class="lesson-icon"><i class="fas fa-gift"></i></div>
+                    <div class="lesson-content">
+                        <h4>免費的最貴</h4>
+                        <p>當政治人物承諾「通通免費」卻沒說錢從哪來，代價通常是國家的未來。</p>
+                    </div>
+                </div>
+                <div class="lesson-item">
+                    <div class="lesson-icon"><i class="fas fa-user-graduate"></i></div>
+                    <div class="lesson-content">
+                        <h4>專業 > 政治</h4>
+                        <p>讓外行領導內行（如趕走專業工程師），是毀滅一個產業最快的方式。</p>
+                    </div>
+                </div>
+                <div class="lesson-item">
+                    <div class="lesson-icon"><i class="fas fa-landmark"></i></div>
+                    <div class="lesson-content">
+                        <h4>制度決定命運</h4>
+                        <p>資源本身不是詛咒，<strong>錯誤的制度與貪婪</strong>才是。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="quote-box">
+                <p class="quote-text">
+                    「一個戴著滿身黃金珠寶，<br>
+                    卻在沙漠裡活活渴死的人。」
+                </p>
+            </div>
+            <p style="font-size: 2rem; color: var(--accent-gold); font-weight: bold;">—— 這就是委內瑞拉的警世寓言。</p>
+            
+            <div style="margin-top: 80px;">
+                <button onclick="location.reload()" style="background: transparent; border: 2px solid #666; color: #aaa; padding: 15px 30px; border-radius: 10px; cursor: pointer; font-size: 1.2rem;">
+                    <i class="fas fa-redo"></i> 重新播放
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="controls-hint">使用鍵盤 ← → 切換</div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const totalSlides = slides.length;
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+            });
+            slides[currentSlide].classList.add('active');
+            
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function changeSlide(direction) {
+            const next = currentSlide + direction;
+            if (next >= 0 && next < totalSlides) {
+                currentSlide = next;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        updateSlide();
+    </script>
+</body>
+</html>
